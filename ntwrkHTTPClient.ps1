@@ -286,6 +286,12 @@ function HTTP
     while($decalage -lt $Length -and $read -ne 0)
     {
         [int]$read = $stream.Read($buffer, 0, $buffer.Length)
+        if ($i -eq -1)
+        {
+            # Relevé dès le retour du premier Read, avant tout traitement PowerShell
+            [int]$stateObject.firstByte = $sw.ElapsedMilliseconds;
+            $sw.Restart();
+        }
         $pagesize += $read
         if($read -eq 0){break}   # connexion fermée par le serveur
         $rawBytes.Write($buffer, 0, $read)
@@ -293,11 +299,6 @@ function HTTP
         {
             # Phase en-têtes : seule cette partie est décodée en texte (le corps reste dans $rawBytes)
             $responseFromServer += $encodingUTF8.GetString($buffer, 0, $read)
-            if ($i -eq -1)
-            {
-                [int]$stateObject.firstByte = $sw.ElapsedMilliseconds;
-                $sw.Restart();
-            }
             $isContent = isfindHeader $responseFromServer
             if($isContent -eq $false){$i = -1}
             else {$Length = findContentLength $responseFromServer; $decalage = beginBuffer $rawBytes; $isChunked = isChunked $responseFromServer}
@@ -372,6 +373,12 @@ function HTTPS
     while($decalage -lt $Length -and $read -ne 0)
     {
         [int]$read = $stateObject.sslStream.Read($buffer, 0, $buffer.Length)
+        if ($i -eq -1)
+        {
+            # Relevé dès le retour du premier Read, avant tout traitement PowerShell
+            [int]$stateObject.firstByte = $sw.ElapsedMilliseconds;
+            $sw.Restart();
+        }
         $pagesize += $read
         if($read -eq 0){break}   # connexion fermée par le serveur
         $rawBytes.Write($buffer, 0, $read)
@@ -379,11 +386,6 @@ function HTTPS
         {
             # Phase en-têtes : seule cette partie est décodée en texte (le corps reste dans $rawBytes)
             $responseFromServer += $encodingUTF8.GetString($buffer, 0, $read)
-            if ($i -eq -1)
-            {
-                [int]$stateObject.firstByte = $sw.ElapsedMilliseconds;
-                $sw.Restart();
-            }
             $isContent = isfindHeader $responseFromServer
             if($isContent -eq $false){$i = -1}
             else {$Length = findContentLength $responseFromServer; $decalage = beginBuffer $rawBytes; $isChunked = isChunked $responseFromServer}
