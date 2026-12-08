@@ -1,0 +1,5 @@
+servername;uri;https;reponse;contains;port;redirect
+www.example.com;/;0;200;;;
+www.example.com;/;1;200;Example Domain;;
+example.org;/;1;200;;;
+github.com;/;0;200;;;1
