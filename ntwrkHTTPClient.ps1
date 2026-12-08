@@ -14,7 +14,7 @@ Param(
 
     [Parameter(Mandatory=$false,
     HelpMessage="proxy")]
-    [string]$proxy = "http://127.0.0.1:3128"
+    [string]$proxy = "http://127.0.0.1:3100"
 )
 
 $ScriptDirectory = $PSScriptRoot
